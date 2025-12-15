@@ -1,5 +1,5 @@
 Clock-and-Temperature
-
+I am open to any feedback on how to improve any my work.
 An Arduino project that combines a digital clock with a DHT11 temperature sensor and an OLED display.  
 It allows manual adjustment of the time and shows the current temperature at regular intervals (15 minutes).  
 
@@ -12,12 +12,13 @@ Requirements
   - Adafruit SSD1306
   - DHT (for DHT11 sensor)
 Hardware:
-  - Arduino board (e.g., Uno, Nano, ESP32)
-  - DHT11 temperature sensor
+  - Arduino developer board ( Uno, Nano in my final project, ESP32)
+  - DHT11 temperature sensor & 10k Ohm Resistor ( 
   - OLED display (128x64, SSD1306 driver)
-  - Push buttons for setting hour and minute
+  - Push buttons for setting hour and minute & 220 Ohm Resistors 
+  - Charging module ( TP4056 ) & LI-Ion 18650 battery 3.7V & battery indicator
 
 1. In the first picture, I compared the temperature readings from my clamp meter, and there was a slight difference of about 1 °C.  
 2. You can see the clock. I built the structure using copper wire, a PCB for the OLED display and buttons. The sensor is placed behind the PCB, glued to the battery case, along with the TP4056 (linear charger) and the battery indicator.  
 3. The clock in its final position.  
-4. For the electrical schematic, I used Wokwi together with an ESP32. I found more components available there compared to TinkerCAD. I initially chose the ESP32 because my first idea was to get the time via Wi-Fi, but that turned out to be more complicated — maybe for a future version.  
+4. For the electrical schematic, I used Wokwi together with an ESP32. I found more components available there compared to TinkerCAD. I initially chose the ESP32 because my first idea was to get the time via Wi-Fi, but that turned out to be more complicated maybe for a future version.  
