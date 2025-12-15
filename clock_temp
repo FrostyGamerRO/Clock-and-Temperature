@@ -1,0 +1,175 @@
+
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+#include <DHT.h>
+
+// --- Configurare DHT11 ---
+#define DHTPIN 4
+#define DHTTYPE DHT11
+DHT dht(DHTPIN, DHTTYPE);
+
+// --- Configurare OLED ---
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 64
+#define OLED_RESET -1
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
+
+// --- Butoane ---
+#define BUTON_ORA 5     // D5
+#define BUTON_MINUT 6   // D3
+
+// --- Variabile pentru ceas ---
+int ora = 0;
+int minut = 0;
+unsigned long lastMinuteUpdate = 0;
+
+// --- Variabile pentru temperatură ---
+float temperatura = 0;
+unsigned long lastTempUpdate = 0;
+const unsigned long TEMP_INTERVAL = 3600000UL; // 10 minute = 600000 ms (schimbă după nevoie)
+
+// --- Protocoale funcții ---
+void actualizeazaCeas();        
+void actualizeazaTemperatura();  
+
+void setup() {
+  dht.begin();
+  display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
+  display.clearDisplay();
+  pinMode(BUTON_ORA, INPUT_PULLUP);
+  pinMode(BUTON_MINUT, INPUT_PULLUP);
+}
+
+void loop() {
+  actualizeazaTemperatura();
+  actualizeazaCeas();
+  display.clearDisplay();
+  display.setTextColor(SSD1306_WHITE);
+
+  display.setTextSize(1);
+  display.setCursor(0, 3);
+  display.print("Temp: ");
+  display.print(temperatura);
+  display.print(" C");
+  
+  // Ora jos, mare
+  display.setTextSize(4);
+  display.setCursor(5, 25);
+  if (ora < 10) display.print("0");
+  display.print(ora);
+  display.print(":");
+  if (minut < 10) display.print("0");
+  display.print(minut);
+  display.drawLine(0,13,128,13, WHITE);
+  
+display.drawPixel(85,2, WHITE);      // TANK !!!
+display.drawPixel(86,2, WHITE);
+display.drawLine(84,3,88,3, WHITE);   
+display.drawLine(83,4,86,4, WHITE);
+display.drawLine(88,4,94,4, WHITE);
+display.drawLine(83,5,89,5, WHITE);
+display.drawLine(83,6,89,6, WHITE);
+display.drawPixel(81,6, WHITE);
+display.drawLine(80,7,91,7, WHITE);
+display.drawPixel(80,8, WHITE);
+display.drawPixel(82,8, WHITE);
+display.drawPixel(84,8, WHITE);
+display.drawPixel(86,8, WHITE);
+display.drawPixel(88,8, WHITE);
+display.drawPixel(90,8, WHITE);
+display.drawPixel(92,8, WHITE);
+display.drawPixel(81,9, WHITE);
+display.drawPixel(83,9, WHITE);
+display.drawPixel(85,9, WHITE);
+display.drawPixel(87,9, WHITE);
+display.drawPixel(89,9, WHITE);
+display.drawPixel(91,9, WHITE);
+display.drawLine(82,10,90,10, WHITE);
+
+display.drawPixel(97,3, WHITE);  //inima 
+display.drawPixel(98,3, WHITE);
+display.drawPixel(101,3, WHITE);
+display.drawPixel(102,3, WHITE);
+display.drawLine(96,4,103,4, WHITE);  
+display.drawLine(96,5,103,5, WHITE);
+display.drawLine(96,6,103,6, WHITE);
+display.drawLine(97,7,102,7, WHITE);
+display.drawLine(98,8,101,8, WHITE);
+display.drawLine(99,9,100,9, WHITE);
+
+
+display.drawLine(107,3,107,6, WHITE);  // pisica
+display.drawPixel(108,3, WHITE);
+display.drawPixel(114,3, WHITE);
+display.drawLine(115,3,115,6, WHITE);
+display.drawPixel(109,4, WHITE);
+display.drawPixel(113,4, WHITE);
+display.drawLine(110,5,112,5, WHITE);
+display.drawLine(106,7,106,10, WHITE);
+display.drawLine(109,7,109,8, WHITE);
+display.drawLine(113,7,113,8, WHITE);
+display.drawLine(116,7,116,10, WHITE);
+display.drawPixel(107,10, WHITE);
+display.drawPixel(111,10, WHITE);
+display.drawPixel(115,10, WHITE);
+display.drawLine(108,11,114,11, WHITE);
+
+display.drawPixel(119,6, WHITE);   //steluta
+display.drawPixel(121,6, WHITE);
+display.drawPixel(122,6, WHITE);
+display.drawPixel(123,6, WHITE);
+display.drawPixel(125,6, WHITE);
+display.drawPixel(122,3, WHITE);
+display.drawPixel(122,5, WHITE);
+display.drawPixel(122,7, WHITE);
+display.drawPixel(122,8, WHITE);
+display.drawPixel(122,10, WHITE);
+
+  display.display();
+
+
+}
+
+// ==================== FUNCȚIE: CEAS (doar logică) ====================
+void actualizeazaCeas() {
+  unsigned long now = millis();
+
+  // incrementăm minutul la fiecare 60 secunde
+  if (now - lastMinuteUpdate >= 60000UL) {
+    minut++;
+    if (minut > 59) {
+      minut = 0;
+      ora++;
+      if (ora > 23) ora = 0;
+    }
+    lastMinuteUpdate = now;
+  }
+
+  // buton ORĂ (INPUT_PULLUP -> LOW când apăsat)
+  if (digitalRead(BUTON_ORA) == LOW) {
+    ora++;
+    if (ora > 23) ora = 0;
+    delay(150); // debounce simplu; dacă vrei non-blocant, pot schimba
+  }
+
+  // buton MINUT
+  if (digitalRead(BUTON_MINUT) == LOW) {
+    minut++;
+    if (minut > 59) minut = 0;
+    delay(150);
+  }
+}
+
+// ==================== FUNCȚIE: TEMPERATURĂ (doar actualizare variabile) ====================
+void actualizeazaTemperatura() {
+  unsigned long currentMillis = millis();
+
+  // citim DHT doar la intervalul definit
+  if (currentMillis - lastTempUpdate >= TEMP_INTERVAL || lastTempUpdate == 0) {
+    float t = dht.readTemperature(); // Celsius
+    temperatura = t;
+    }
+    lastTempUpdate = currentMillis;
+  }
+
