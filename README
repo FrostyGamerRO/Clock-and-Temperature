@@ -1,0 +1,18 @@
+Clock-and-Temperature
+
+An Arduino project that combines a digital clock with a DHT11 temperature sensor and an OLED display.  
+It allows manual adjustment of the time and shows the current temperature at regular intervals (15 minutes).  
+
+Although this project was created with a simple purpose, it started from a small idea and turned into a learning experience. It proves that *play is the best way to learn*.
+
+Requirements
+  - Arduino IDE installed on your computer
+  - Libraries:
+  - Adafruit GFX
+  - Adafruit SSD1306
+  - DHT (for DHT11 sensor)
+Hardware:
+  - Arduino board (e.g., Uno, Nano, ESP32)
+  - DHT11 temperature sensor
+  - OLED display (128x64, SSD1306 driver)
+  - Push buttons for setting hour and minute
